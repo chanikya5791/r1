@@ -138,6 +138,9 @@ export const api = {
   activity: (orderId: string) => request<{ items: Activity[] }>(`${API.catalog}/activity${qs({ orderId })}`),
   dailyReport: (date?: string) => request<DailySummary>(`${API.catalog}/reports/daily${qs({ date })}`),
 
+  quoteOrder: (items: { productId: string; quantity: number }[]) =>
+    request<{ customerName: string; totalCents: number }>(`${API.orders}/orders/quote`, { method: 'POST', json: { items } }),
+  orderContext: (id: string) => request<{ customerName: string; stock: { stock: number }; activity: Activity[] }>(`${API.orders}/orders/${id}/context`),
   placeOrder: (items: { productId: string; quantity: number }[], idempotencyKey: string) =>
     request<Order>(`${API.orders}/orders`, { method: 'POST', json: { items }, headers: { 'Idempotency-Key': idempotencyKey } }),
   orders: (p: { status?: string; page?: number; limit?: number } = {}) => request<Page<Order>>(`${API.orders}/orders${qs(p)}`),

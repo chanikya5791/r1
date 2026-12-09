@@ -14,6 +14,26 @@ export function CartPage() {
   // One key per checkout attempt, so a double click or a retry after a timeout cannot create two orders.
   const idempotencyKey = useRef(crypto.randomUUID());
 
+  const [quote, setQuote] = useState<{ customerName: string; totalCents: number } | null>(null);
+  const [quoting, setQuoting] = useState(false);
+  const [quotedCart, setQuotedCart] = useState('');
+  const cartKey = JSON.stringify(cart.map(({ productId, quantity }) => ({ productId, quantity })));
+
+  async function previewCheckout() {
+    setQuoting(true);
+    setError(null);
+    setQuote(null);
+    try {
+      const result = await api.quoteOrder(cart.map(({ productId, quantity }) => ({ productId, quantity })));
+      setQuotedCart(cartKey);
+      setQuote(result);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setQuoting(false);
+    }
+  }
+
   async function checkout() {
     setBusy(true);
     setError(null);
@@ -50,6 +70,8 @@ export function CartPage() {
   return (
     <section>
       <h1>Cart</h1>
+      {user && <button type="button" className="btn" data-testid="preview-checkout" disabled={quoting || busy} onClick={previewCheckout}>Preview checkout</button>}
+      {quote && quotedCart === cartKey && <p data-testid="checkout-quote">{quote.customerName}: {formatMoney(quote.totalCents)} (current price)</p>}
       <ErrorMessage error={error} />
       <table className="table" data-testid="cart-table">
         <thead>

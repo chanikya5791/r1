@@ -39,6 +39,21 @@ export function OrderDetailPage() {
     };
   }, [load]);
 
+  const [contextStock, setContextStock] = useState<{ id: string; stock: number; customerName: string } | null>(null);
+  const [loadingContext, setLoadingContext] = useState(false);
+  async function showOrderContext() {
+    setLoadingContext(true);
+    setError(null);
+    try {
+      const context = await api.orderContext(id);
+      setContextStock({ id, stock: context.stock.stock, customerName: context.customerName });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoadingContext(false);
+    }
+  }
+
   async function cancel() {
     if (!confirm('Cancel this order?')) return;
     setBusy(true);
@@ -70,6 +85,8 @@ export function OrderDetailPage() {
         )}
       </div>
       <ErrorMessage error={error} />
+      <button type="button" className="btn" data-testid="load-order-context" disabled={loadingContext} onClick={showOrderContext}>Show live order details</button>
+      {contextStock?.id === id && <p data-testid="order-context">{contextStock.customerName}: {contextStock.stock} in stock for the first item</p>}
       {order.status === 'PENDING' && <p className="alert">Processing your order…</p>}
       {order.failureReason && (
         <p className="alert alert-error" data-testid="failure-reason">
