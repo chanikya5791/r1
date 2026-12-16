@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>ShopLite fulfillment</title>
+<main>
+  <h1>ShopLite fulfillment</h1>
+  <form id="basket">
+    <label>Customer <input name="customer" value="demo" required></label>
+    <label>Pens <input type="number" name="pens" min="0" max="100" value="1" required></label>
+    <label>Books <input type="number" name="books" min="0" max="100" value="1" required></label>
+    <button name="action" value="preview">Preview fulfillment</button>
+    <button name="action" value="order">Place order</button>
+  </form>
+  <p role="status"></p>
+  <ul aria-label="Availability"></ul>
+</main>
+<script type="module" src="/app.js"></script>
+</html>
