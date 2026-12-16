@@ -119,7 +119,18 @@ const qs = (params: Record<string, string | number | undefined>) => {
   return s ? `?${s}` : '';
 };
 
+export interface FulfillmentPreview {
+  customerName: string;
+  notificationChannels: ('email' | 'sms')[];
+  canFulfill: boolean;
+  items: { productId: string; name: string | null; requested: number; available: number | null; status: 'ready' | 'shortfall' | 'missing' }[];
+}
+
 export const api = {
+  fulfillmentPreview: (items: { productId: string; quantity: number }[]) =>
+    request<FulfillmentPreview>(`${API.orders}/orders/fulfillment-preview`, {
+      method: 'POST', json: { items }, headers: { 'X-ShopLite-Channel': 'web' },
+    }),
   register: (body: { email: string; password: string; name: string }) =>
     request<User>(`${API.users}/auth/register`, { method: 'POST', json: body }),
   login: (body: { email: string; password: string }) =>

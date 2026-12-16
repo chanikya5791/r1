@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Empty, ErrorMessage } from '../components/ui';
-import { api } from '../lib/api';
+import { api, type FulfillmentPreview } from '../lib/api';
 import { cartTotal } from '../lib/cart';
 import { formatMoney } from '../lib/format';
 import { useSession } from '../lib/session';
@@ -18,6 +18,23 @@ export function CartPage() {
   const [quoting, setQuoting] = useState(false);
   const [quotedCart, setQuotedCart] = useState('');
   const cartKey = JSON.stringify(cart.map(({ productId, quantity }) => ({ productId, quantity })));
+
+  const [fulfillment, setFulfillment] = useState<{ cartKey: string; result: FulfillmentPreview } | null>(null);
+  const [checkingStock, setCheckingStock] = useState(false);
+
+  async function checkFulfillment() {
+    setCheckingStock(true);
+    setError(null);
+    setFulfillment(null);
+    try {
+      const result = await api.fulfillmentPreview(cart.map(({ productId, quantity }) => ({ productId, quantity })));
+      setFulfillment({ cartKey, result });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setCheckingStock(false);
+    }
+  }
 
   async function previewCheckout() {
     setQuoting(true);
@@ -72,6 +89,14 @@ export function CartPage() {
       <h1>Cart</h1>
       {user && <button type="button" className="btn" data-testid="preview-checkout" disabled={quoting || busy} onClick={previewCheckout}>Preview checkout</button>}
       {quote && quotedCart === cartKey && <p data-testid="checkout-quote">{quote.customerName}: {formatMoney(quote.totalCents)} (current price)</p>}
+      {user && <button type="button" className="btn" disabled={checkingStock || busy} onClick={checkFulfillment}>Check fulfillment</button>}
+      {fulfillment?.cartKey === cartKey && <section aria-label="Fulfillment preview">
+        <p>{fulfillment.result.canFulfill ? 'All items available' : 'Some items are unavailable'}</p>
+        <p>Notification channels: {fulfillment.result.notificationChannels.join(', ') || 'None'}</p>
+        <ul>{fulfillment.result.items.map((item) => <li key={item.productId}>
+          {item.name ?? (cart.find((line) => line.productId === item.productId)?.name || item.productId)}: {item.status === 'missing' ? 'No longer listed' : `${item.available} available, ${item.requested} requested`}
+        </li>)}</ul>
+      </section>}
       <ErrorMessage error={error} />
       <table className="table" data-testid="cart-table">
         <thead>
