@@ -1,0 +1,11 @@
+:root{font:17px system-ui;background:#f4efe7;color:#202e27}
+main{max-width:64rem;margin:2rem auto;padding:1rem}
+.eyebrow{letter-spacing:.17em;color:#386345;font-weight:bold}
+nav,.products{display:flex;flex-wrap:wrap;gap:1.1rem;align-items:center;margin:1rem 0}
+a{color:#234b38}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,6vw,4rem)}
+article{min-width:14rem;padding:1rem;border-radius:1rem;background:#fff9ef;border:1px solid #d2cabe}
+form,label{display:grid;gap:.5rem;max-width:18rem}
+input,button{font:inherit;padding:.5rem;border-radius:.4rem;border:1px solid #5a7760}
+button{background:#cae7bd;cursor:pointer}
+[role=alert]{color:#852619}
