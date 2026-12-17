@@ -74,7 +74,7 @@ function Storefront() {
     try {
       const value = await response(await fetch('/api/orders/orders', {
         method:'POST',headers:{'content-type':'application/json',authorization:'Bearer ' + session.token,'idempotency-key':key.current},
-        body:JSON.stringify({items:cart.map(({product,qty}) => ({productId:product.id,quantity:qty}))})
+        body:JSON.stringify({items:cart.map(({product}) => ({productId:product.id,quantity:1}))})
       }));
       if (checkout !== version.current) return;
       key.current = null; setCart([]); setOrder(value); go('/orders/'+value.id);
